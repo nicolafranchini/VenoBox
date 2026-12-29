@@ -1,6 +1,6 @@
 /**
  * VenoBox 2.2.1
- * Copyright 2013-2024 Nicola Franchini
+ * Copyright Nicola Franchini https://veno.es
  * @license: https://github.com/nicolafranchini/VenoBox/blob/master/LICENSE
  */
 let backdrop, blocknum, blockshare, blocktitle, core, container, content, current_item, current_index, diffX, diffY, endY, elPreloader, elPreloaderInner;
