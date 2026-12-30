@@ -513,12 +513,24 @@ function loadAjax(dest){
 }
 
 /**
+ * Convert the HTML title into plain text and escape it for an HTML attribute
+ */
+function getAltText(titleHtml){
+    const text = new DOMParser().parseFromString(titleHtml, 'text/html').body.textContent.trim() || "Details";
+    return text
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+/**
  * Preload image
  */
 function loadImage(dest){
     imgLoader.onload = function(){
         // image  has been loaded
-        let altText = title ? title : "Details";
+        let altText = getAltText(title);
         newcontent = '<div class="vbox-child"><img src="' + dest + '" alt="' + altText + '"></div>';
         content.classList.remove('vbox-loading');
         checkState('animated');
