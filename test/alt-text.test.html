@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VenoBox image alt text regression test</title>
+</head>
+<body>
+<a class="venobox" href="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">image</a>
+<pre id="result">PENDING</pre>
+<script src="../dist/venobox.js"></script>
+<script>
+(function () {
+    var link = document.querySelector('.venobox');
+    link.setAttribute('title', '<a href="/download">Download</a> "now" & later');
+
+    new VenoBox({ selector: '.venobox' });
+    link.click();
+
+    var result = document.getElementById('result');
+    var deadline = Date.now() + 2000;
+    var timer = setInterval(function () {
+        var img = document.querySelector('.vbox-content img');
+        if (!img) {
+            if (Date.now() > deadline) {
+                clearInterval(timer);
+                result.textContent = 'FAIL: image was not rendered';
+            }
+            return;
+        }
+
+        clearInterval(timer);
+        try {
+            var expectedAlt = 'Download "now" & later';
+            if (img.getAttribute('alt') !== expectedAlt) {
+                throw new Error('alt attribute was ' + JSON.stringify(img.getAttribute('alt')) + ', expected ' + JSON.stringify(expectedAlt));
+            }
+            if (img.attributes.length !== 2 || img.hasAttribute('href')) {
+                throw new Error('title markup leaked into image attributes: ' + Array.prototype.map.call(img.attributes, function (attr) { return attr.name; }).join(', '));
+            }
+            var visibleTitle = document.querySelector('.vbox-title a');
+            if (!visibleTitle || visibleTitle.textContent !== 'Download' || visibleTitle.getAttribute('href') !== '/download') {
+                throw new Error('visible HTML title was not preserved');
+            }
+            result.textContent = 'PASS';
+        } catch (error) {
+            result.textContent = 'FAIL: ' + error.message;
+        }
+    }, 10);
+})();
+</script>
+</body>
+</html>
